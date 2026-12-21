@@ -82,7 +82,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends ComponentActivity implements SensorEventListener {
-    private static final int BG=0xff0d1116,PANEL=0xff151b22,INNER=0xff11171e,BORDER=0xff2a343d,TEXT=0xfff0f5f5,SUB=0xffa5b4be,MINT=0xff75e5b7,WARN=0xfff1c27c;
+    private static final int BG=0xff0b090b,PANEL=0xff181215,INNER=0xff100c0e,BORDER=0xff37272d,TEXT=0xfffaf3f5,SUB=0xffbfb2b6,ACCENT=0xffff697b,PRIMARY=0xffb7223e,WARN=0xfff1c27c;
     private static final int CAMERA_PERMISSION=7,EXPORT_REQUEST=9;
     private static final String[] ZONES={"Bed & headboard","Bathroom & vanity","Desk & electronics","TV & media area","Ceiling & wall fixtures","Mirrors & wall décor","Wardrobe & storage","Entry & common area"};
     private static final String[] ZONE_HINTS={"Check visible objects facing the sleeping area.","Inspect shelves, mirrors, vents, and visible fixtures.","Check clocks, chargers, and accessories.","Look at unfamiliar openings and objects.","Observe fixtures without touching or removing them.","Check unfamiliar objects or openings near décor.","Inspect visible shelves and objects.","Check furniture and objects near the door."};
@@ -124,7 +124,7 @@ public class MainActivity extends ComponentActivity implements SensorEventListen
 
     @Override public void onCreate(Bundle saved){
         super.onCreate(saved);
-        getWindow().setStatusBarColor(0xff10151b);getWindow().setNavigationBarColor(0xff10151b);
+        getWindow().setStatusBarColor(0xff120d10);getWindow().setNavigationBarColor(0xff120d10);
         prefs=getSharedPreferences("roomlens_private",MODE_PRIVATE);loadRoom();
         sensorManager=(SensorManager)getSystemService(SENSOR_SERVICE);
         magnetometer=sensorManager==null?null:sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
@@ -136,11 +136,11 @@ public class MainActivity extends ComponentActivity implements SensorEventListen
         });
         // Use edge-to-edge explicitly, then reserve space for system bars.
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
-        LinearLayout header=row();header.setGravity(Gravity.CENTER_VERTICAL);header.setPadding(dp(16),dp(11),dp(16),dp(11));header.setBackgroundColor(0xff10151b);
+        LinearLayout header=row();header.setGravity(Gravity.CENTER_VERTICAL);header.setPadding(dp(16),dp(11),dp(16),dp(11));header.setBackgroundColor(0xff120d10);
         LinearLayout brand=column();brand.addView(text("RoomLens Guard",21,TEXT,true));brand.addView(text("Private room inspection",12,SUB,false));header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         Button help=button("Help",false);help.setOnClickListener(v->showHelp());header.addView(help,new LinearLayout.LayoutParams(dp(76),dp(44)));root.addView(header);
         scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setClipToPadding(false);body=column();body.setPadding(dp(12),dp(14),dp(12),dp(18));scroll.addView(body,new ScrollView.LayoutParams(-1,-2));root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        nav=row();nav.setPadding(dp(8),dp(7),dp(8),dp(7));nav.setBackgroundColor(0xff10151b);
+        nav=row();nav.setPadding(dp(8),dp(7),dp(8),dp(7));nav.setBackgroundColor(0xff120d10);
         String[] labels={"◉  Scan","◈  Magnetic","☷  Review"};
         for(int i=0;i<3;i++){final int index=i;navButtons[i]=button(labels[i],false);navButtons[i].setTextSize(13);navButtons[i].setOnClickListener(v->showTab(index));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(48),1);p.setMargins(dp(3),0,dp(3),0);nav.addView(navButtons[i],p);}
         root.addView(nav);setContentView(root);root.requestApplyInsets();showTab(0);
@@ -150,8 +150,9 @@ public class MainActivity extends ComponentActivity implements SensorEventListen
     private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);return l;}
     private GradientDrawable bg(int fill,int border,int radius){GradientDrawable d=new GradientDrawable();d.setColor(fill);d.setCornerRadius(dp(radius));if(border!=0)d.setStroke(dp(1),border);return d;}
     private TextView text(String s,float size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);t.setLineSpacing(dp(2),1f);return t;}
-    private Button button(String s,boolean primary){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(14);b.setTextColor(primary?0xff11291f:TEXT);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setPadding(dp(7),dp(5),dp(7),dp(5));b.setMinHeight(dp(42));b.setMinimumHeight(dp(42));b.setMinWidth(0);b.setMinimumWidth(0);b.setBackground(bg(primary?MINT:0xff1c252c,primary?0:BORDER,11));b.setStateListAnimator(null);return b;}
-    private void styleButton(Button b,boolean active){if(b==null)return;b.setBackground(bg(active?MINT:0xff1c252c,active?0:BORDER,11));b.setTextColor(active?0xff11291f:TEXT);}
+    private android.graphics.drawable.RippleDrawable buttonBackground(boolean active){return new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(active?0x30ffffff:0x36ff697b),bg(active?PRIMARY:0xff26191e,active?0xffda4962:BORDER,11),null);}
+    private Button button(String s,boolean primary){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(14);b.setTextColor(primary?0xfffff4f6:TEXT);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setPadding(dp(7),dp(5),dp(7),dp(5));b.setMinHeight(dp(42));b.setMinimumHeight(dp(42));b.setMinWidth(0);b.setMinimumWidth(0);b.setBackground(buttonBackground(primary));b.setStateListAnimator(null);return b;}
+    private void styleButton(Button b,boolean active){if(b==null)return;b.setBackground(buttonBackground(active));b.setTextColor(active?0xfffff4f6:TEXT);}
     private void enabled(Button b,boolean enable){if(b!=null){b.setEnabled(enable);b.setAlpha(enable?1f:.42f);}}
     private void add(LinearLayout parent,View v,int top){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(top);parent.addView(v,p);}
     private LinearLayout card(){LinearLayout l=column();l.setPadding(dp(14),dp(14),dp(14),dp(14));l.setBackground(bg(PANEL,BORDER,16));add(body,l,12);return l;}
@@ -170,17 +171,17 @@ public class MainActivity extends ComponentActivity implements SensorEventListen
         headline("Inspect your room","Look for visible clues. No phone can confirm a room is camera-free.");
         LinearLayout c=card();LinearLayout top=row();top.setGravity(Gravity.CENTER_VERTICAL);TextView heading=text("Live room scanner",19,TEXT,true);top.addView(heading,new LinearLayout.LayoutParams(0,-2,1));cameraStatus=text("Camera off",12,SUB,true);top.addView(cameraStatus);add(c,top,0);
         LinearLayout modeRow=row();String[] names={"◉  Lens","☾  Night / IR","▣  Visual"};for(int i=0;i<3;i++){final int m=i;modes[i]=button(names[i],m==scanMode);modes[i].setTextSize(13);modes[i].setOnClickListener(v->setMode(m));addWeighted(modeRow,modes[i]);}add(c,modeRow,13);
-        FrameLayout frame=new FrameLayout(this);frame.setBackground(bg(0xff080d10,0xff3b514d,14));frame.setClipToOutline(true);preview=new PreviewView(this);preview.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);preview.setScaleType(PreviewView.ScaleType.FILL_CENTER);
+        FrameLayout frame=new FrameLayout(this);frame.setBackground(bg(0xff090709,0xff60313c,14));frame.setClipToOutline(true);preview=new PreviewView(this);preview.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);preview.setScaleType(PreviewView.ScaleType.FILL_CENTER);
         frame.addView(preview,new FrameLayout.LayoutParams(-1,-1));
         overlay=new ScanOverlay();frame.addView(overlay,new FrameLayout.LayoutParams(-1,-1));
-        placeholder=column();placeholder.setGravity(Gravity.CENTER);placeholder.setPadding(dp(24),dp(20),dp(24),dp(20));placeholder.setBackground(bg(0xff10201f,0xff33464b,14));
+        placeholder=column();placeholder.setGravity(Gravity.CENTER);placeholder.setPadding(dp(24),dp(20),dp(24),dp(20));placeholder.setBackground(bg(0xff1d0e14,0xff4f2631,14));
         Radar radar=new Radar();placeholder.addView(radar,new LinearLayout.LayoutParams(dp(92),dp(92)));TextView ready=text("Ready to scan",22,TEXT,true);ready.setGravity(Gravity.CENTER);add(placeholder,ready,11);TextView desc=text("Enable the camera and sweep slowly across the room.",14,SUB,false);desc.setGravity(Gravity.CENTER);add(placeholder,desc,5);
         Button center=button("Start camera scan",true);center.setOnClickListener(v->startScan());LinearLayout.LayoutParams centerParams=new LinearLayout.LayoutParams(-2,dp(46));centerParams.gravity=Gravity.CENTER;centerParams.topMargin=dp(14);placeholder.addView(center,centerParams);frame.addView(placeholder,new FrameLayout.LayoutParams(-1,-1));
         LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,dp(330));fp.topMargin=dp(12);c.addView(frame,fp);
         preview.setOnTouchListener((v,event)->{if(event.getAction()==MotionEvent.ACTION_UP&&camera!=null&&cameraRunning){try{var point=preview.getMeteringPointFactory().createPoint(event.getX(),event.getY());camera.getCameraControl().startFocusAndMetering(new FocusMeteringAction.Builder(point,FocusMeteringAction.FLAG_AF|FocusMeteringAction.FLAG_AE).setAutoCancelDuration(3,TimeUnit.SECONDS).build());setNote(scanHint,"Focus requested · inspect small points from several angles.");}catch(Exception ignored){}return true;}return cameraRunning;});
         LinearLayout controls=row();startButton=button("Start scan",true);startButton.setOnClickListener(v->{if(cameraRunning||cameraPending)stopCamera(true);else startScan();});addWeighted(controls,startButton);torchButton=button("☼  Light",false);torchButton.setOnClickListener(v->toggleTorch(!torchOn));addWeighted(controls,torchButton);flipButton=button("⇄  Flip",false);flipButton.setOnClickListener(v->flipCamera());addWeighted(controls,flipButton);Button flag=button("⚑  Flag",false);flag.setTextColor(WARN);flag.setOnClickListener(v->showFlag());addWeighted(controls,flag);add(c,controls,10);
         LinearLayout zoomRow=row();zoomRow.setGravity(Gravity.CENTER_VERTICAL);scanHint=text("Tap the preview to focus when scanning.",13,SUB,false);zoomRow.addView(scanHint,new LinearLayout.LayoutParams(0,-2,1));zoomButton=button("1×",false);zoomButton.setOnClickListener(v->zoom());zoomRow.addView(zoomButton,new LinearLayout.LayoutParams(dp(61),dp(42)));add(c,zoomRow,8);
-        LinearLayout tuning=row();tuning.setGravity(Gravity.CENTER_VERTICAL);TextView tune=text("Sensitivity",13,SUB,false);tuning.addView(tune);sensitivityBar=new SeekBar(this);sensitivityBar.setMax(100);sensitivityBar.setProgress(sensitivity);sensitivityBar.setProgressTintList(ColorStateList.valueOf(MINT));sensitivityBar.setThumbTintList(ColorStateList.valueOf(MINT));tuning.addView(sensitivityBar,new LinearLayout.LayoutParams(0,dp(48),1));TextView sense=text(sensText(),13,SUB,true);tuning.addView(sense);
+        LinearLayout tuning=row();tuning.setGravity(Gravity.CENTER_VERTICAL);TextView tune=text("Sensitivity",13,SUB,false);tuning.addView(tune);sensitivityBar=new SeekBar(this);sensitivityBar.setMax(100);sensitivityBar.setProgress(sensitivity);sensitivityBar.setProgressTintList(ColorStateList.valueOf(ACCENT));sensitivityBar.setThumbTintList(ColorStateList.valueOf(ACCENT));tuning.addView(sensitivityBar,new LinearLayout.LayoutParams(0,dp(48),1));TextView sense=text(sensText(),13,SUB,true);tuning.addView(sense);
         sensitivityBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean from){sensitivity=p;modeGeneration++;sense.setText(sensText());}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});add(c,tuning,5);
         LinearLayout stats=row();stats.setBackground(bg(INNER,BORDER,12));points=metric(stats,"VISIBLE POINTS","—");scanTime=metric(stats,"SCAN TIME","00:00");flagCount=metric(stats,"FLAGGED",String.valueOf(findings.length()));add(c,stats,7);
         modeAdvice=text("",13,0xffe4c9a2,false);modeAdvice.setPadding(dp(12),dp(11),dp(12),dp(11));modeAdvice.setBackground(bg(0xff241f19,0xff553f2a,10));add(c,modeAdvice,12);
@@ -287,17 +288,17 @@ public class MainActivity extends ComponentActivity implements SensorEventListen
         final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);List<float[]> marks=new ArrayList<>();
         ScanOverlay(){super(MainActivity.this);setClickable(false);setFocusable(false);}
         void setPoints(List<float[]> p){marks=p;invalidate();}
-        @Override protected void onDraw(Canvas c){super.onDraw(c);float a=dp(13),b=dp(25),ww=getWidth(),hh=getHeight();paint.setStrokeWidth(dp(2));paint.setColor(MINT);paint.setStyle(Paint.Style.STROKE);c.drawLine(a,a,a+b,a,paint);c.drawLine(a,a,a,a+b,paint);c.drawLine(ww-a,a,ww-a-b,a,paint);c.drawLine(ww-a,a,ww-a,a+b,paint);c.drawLine(a,hh-a,a+b,hh-a,paint);c.drawLine(a,hh-a,a,hh-a-b,paint);c.drawLine(ww-a,hh-a,ww-a-b,hh-a,paint);c.drawLine(ww-a,hh-a,ww-a,hh-a-b,paint);
+        @Override protected void onDraw(Canvas c){super.onDraw(c);float a=dp(13),b=dp(25),ww=getWidth(),hh=getHeight();paint.setStrokeWidth(dp(2));paint.setColor(ACCENT);paint.setStyle(Paint.Style.STROKE);c.drawLine(a,a,a+b,a,paint);c.drawLine(a,a,a,a+b,paint);c.drawLine(ww-a,a,ww-a-b,a,paint);c.drawLine(ww-a,a,ww-a,a+b,paint);c.drawLine(a,hh-a,a+b,hh-a,paint);c.drawLine(a,hh-a,a,hh-a-b,paint);c.drawLine(ww-a,hh-a,ww-a-b,hh-a,paint);c.drawLine(ww-a,hh-a,ww-a,hh-a-b,paint);
             paint.setColor(WARN);paint.setStrokeWidth(dp(2));for(float[] m:marks)c.drawCircle(m[0],m[1],m[2],paint);}
     }
     private class Radar extends View{
         final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);Radar(){super(MainActivity.this);}
-        @Override protected void onDraw(Canvas c){float x=getWidth()/2f,y=getHeight()/2f,r=Math.min(x,y)-dp(2);p.setColor(0xff366755);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));c.drawCircle(x,y,r,p);c.drawCircle(x,y,r*.66f,p);c.drawCircle(x,y,r*.33f,p);c.drawLine(x-r,y,x+r,y,p);c.drawLine(x,y-r,x,y+r,p);p.setColor(0x446fe8b1);p.setStyle(Paint.Style.FILL);c.drawArc(new RectF(x-r,y-r,x+r,y+r),-90,58,true,p);p.setColor(MINT);c.drawCircle(x,y,dp(4),p);}
+        @Override protected void onDraw(Canvas c){float x=getWidth()/2f,y=getHeight()/2f,r=Math.min(x,y)-dp(2);p.setColor(0xff72303e);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));c.drawCircle(x,y,r,p);c.drawCircle(x,y,r*.66f,p);c.drawCircle(x,y,r*.33f,p);c.drawLine(x-r,y,x+r,y,p);c.drawLine(x,y-r,x,y+r,p);p.setColor(0x55d82b4b);p.setStyle(Paint.Style.FILL);c.drawArc(new RectF(x-r,y-r,x+r,y+r),-90,58,true,p);p.setColor(ACCENT);c.drawCircle(x,y,dp(4),p);}
     }
 
     private void buildMagnetic(){
         headline("Magnetic field","Use the phone’s magnetometer to observe local magnetic-field changes.");
-        LinearLayout c=card();add(c,text("Live field strength",17,SUB,true),0);magneticValue=text("—  µT",45,MINT,true);add(c,magneticValue,10);magneticStatus=text(magnetometer==null?"Magnetometer unavailable on this phone.":"Sensor off. Start and set a baseline away from objects.",15,SUB,false);add(c,magneticStatus,5);
+        LinearLayout c=card();add(c,text("Live field strength",17,SUB,true),0);magneticValue=text("—  µT",45,ACCENT,true);add(c,magneticValue,10);magneticStatus=text(magnetometer==null?"Magnetometer unavailable on this phone.":"Sensor off. Start and set a baseline away from objects.",15,SUB,false);add(c,magneticStatus,5);
         LinearLayout stats=row();stats.setBackground(bg(INNER,BORDER,12));magneticDelta=metric(stats,"FROM BASELINE","—");magneticPeak=metric(stats,"PEAK CHANGE","—");add(c,stats,15);
         sensorStart=button("Start sensor",true);sensorStart.setOnClickListener(v->{if(sensorRunning)stopMagnetic();else startMagnetic();});add(c,sensorStart,15);enabled(sensorStart,magnetometer!=null);
         baselineButton=button("Set baseline",false);baselineButton.setOnClickListener(v->{if(Double.isFinite(field)){baseline=field;peak=0;updateMagnetic();}});add(c,baselineButton,8);enabled(baselineButton,false);
@@ -316,13 +317,13 @@ public class MainActivity extends ComponentActivity implements SensorEventListen
     private String date(long when){return DateFormat.getDateTimeInstance(DateFormat.MEDIUM,DateFormat.SHORT).format(new Date(when));}
     private void buildReview(){
         headline("Room sweep","Check each area and document anything that deserves another look.");
-        LinearLayout c=card();TextView progress=text(Integer.bitCount(checkedMask)+" / "+ZONES.length+" areas checked",18,MINT,true);add(c,progress,0);
-        for(int i=0;i<ZONES.length;i++){final int index=i;CheckBox box=new CheckBox(this);box.setText(ZONES[i]);box.setTextColor(TEXT);box.setTextSize(15);box.setButtonTintList(ColorStateList.valueOf(MINT));box.setChecked((checkedMask&(1<<i))!=0);add(c,box,8);TextView hint=text(ZONE_HINTS[i],13,SUB,false);hint.setPadding(dp(37),0,0,dp(3));add(c,hint,0);box.setOnCheckedChangeListener((b,on)->{if(on)checkedMask|=1<<index;else checkedMask&=~(1<<index);saveRoom();progress.setText(Integer.bitCount(checkedMask)+" / "+ZONES.length+" areas checked");});}
+        LinearLayout c=card();TextView progress=text(Integer.bitCount(checkedMask)+" / "+ZONES.length+" areas checked",18,ACCENT,true);add(c,progress,0);
+        for(int i=0;i<ZONES.length;i++){final int index=i;CheckBox box=new CheckBox(this);box.setText(ZONES[i]);box.setTextColor(TEXT);box.setTextSize(15);box.setButtonTintList(ColorStateList.valueOf(ACCENT));box.setChecked((checkedMask&(1<<i))!=0);add(c,box,8);TextView hint=text(ZONE_HINTS[i],13,SUB,false);hint.setPadding(dp(37),0,0,dp(3));add(c,hint,0);box.setOnCheckedChangeListener((b,on)->{if(on)checkedMask|=1<<index;else checkedMask&=~(1<<index);saveRoom();progress.setText(Integer.bitCount(checkedMask)+" / "+ZONES.length+" areas checked");});}
         LinearLayout f=card();add(f,text("Flagged objects · "+findings.length(),19,TEXT,true),0);
         if(findings.length()==0)add(f,text("No observations saved. Flag an object while scanning, or add a note here.",14,SUB,false),7);
         for(int i=findings.length()-1;i>=0;i--){JSONObject obj=findings.optJSONObject(i);if(obj==null)continue;final int index=i;LinearLayout item=column();item.setPadding(dp(11),dp(11),dp(11),dp(11));item.setBackground(bg(INNER,BORDER,10));add(item,text(obj.optString("reason"),15,WARN,true),0);add(item,text(obj.optString("zone")+" · "+date(obj.optLong("time")),12,SUB,false),3);String n=obj.optString("note");if(!n.isEmpty())add(item,text(n,14,TEXT,false),8);
             String photo=obj.optString("photo");File file=photoFile(photo);if(file!=null&&file.exists()){Bitmap bm=BitmapFactory.decodeFile(file.getAbsolutePath());if(bm!=null){ImageView iv=new ImageView(this);iv.setImageBitmap(bm);iv.setAdjustViewBounds(true);iv.setScaleType(ImageView.ScaleType.FIT_CENTER);iv.setContentDescription("Saved observation photograph");iv.setMaxHeight(dp(210));add(item,iv,9);}}
-            Button del=button("Remove observation",false);del.setTextColor(0xfff4a3a8);del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Remove this observation?").setMessage("The saved note and photo will be deleted from this inspection.").setNegativeButton("Cancel",null).setPositiveButton("Remove",(d,w)->{if(file!=null)file.delete();findings.remove(index);saveRoom();showTab(2);}).show());add(item,del,8);add(f,item,10);
+            Button del=button("Remove observation",false);del.setTextColor(0xffff9ba8);del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Remove this observation?").setMessage("The saved note and photo will be deleted from this inspection.").setNegativeButton("Cancel",null).setPositiveButton("Remove",(d,w)->{if(file!=null)file.delete();findings.remove(index);saveRoom();showTab(2);}).show());add(item,del,8);add(f,item,10);
         }
         Button add=button("＋  Add observation",true);add.setOnClickListener(v->showFlag());add(f,add,12);
         Button export=button("Export inspection report",false);export.setOnClickListener(v->exportReport());add(f,export,8);
@@ -337,7 +338,7 @@ public class MainActivity extends ComponentActivity implements SensorEventListen
         add(form,text("Observation",14,SUB,true),13);Spinner reason=spinner(REASONS);reason.setSelection(tab==1?3:scanMode==PointDetector.NIGHT?1:scanMode==PointDetector.VISUAL?2:0);add(form,reason,3);
         EditText notes=new EditText(this);notes.setHint("Describe what you noticed…");notes.setTextSize(16);notes.setMinLines(2);notes.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(500)});add(form,notes,11);
         if(tab==1&&Double.isFinite(field))notes.setText(String.format(Locale.US,"Magnetic field: %.1f µT%s. ",field,Double.isFinite(baseline)?String.format(Locale.US,"; baseline %.1f µT",baseline):""));
-        CheckBox photo=new CheckBox(this);photo.setText("Include a camera image (optional)");photo.setTextColor(SUB);photo.setButtonTintList(ColorStateList.valueOf(MINT));photo.setEnabled(tab==0&&cameraRunning);add(form,photo,10);
+        CheckBox photo=new CheckBox(this);photo.setText("Include a camera image (optional)");photo.setTextColor(SUB);photo.setButtonTintList(ColorStateList.valueOf(ACCENT));photo.setEnabled(tab==0&&cameraRunning);add(form,photo,10);
         TextView hint=text("Photos and notes stay in private app storage. Do not photograph other people.",12,SUB,false);add(form,hint,6);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Flag an object").setView(form).setNegativeButton("Cancel",null).setPositiveButton("Save",null).create();dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String filename="";
